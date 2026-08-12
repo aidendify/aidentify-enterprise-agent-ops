@@ -11,11 +11,11 @@ from pathlib import Path
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
 
-from ..core.audit import AuditLog
-from ..core.auth import Authenticator, RBAC
-from ..core.gates import ApprovalRequired, Gate
-from ..core.tools import ToolRegistry
-from ..core.task_queue import AgentRuntime, Task
+from core.audit import AuditLog
+from core.auth import Authenticator, RBAC
+from core.gates import ApprovalRequired, Gate
+from core.tools import ToolRegistry
+from core.task_queue import AgentRuntime, Task
 
 ROOT = Path(__file__).resolve().parents[1]
 

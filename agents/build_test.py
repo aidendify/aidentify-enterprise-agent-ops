@@ -7,11 +7,11 @@ human-approval gate. This agent is the thin workflow wrapper; the demo CLI
 """
 from __future__ import annotations
 
-from ..core.tools import ToolRegistry, ToolError
-from ..core.gates import ApprovalRequired, ApprovalDenied
-from ..core.audit import AuditLog
-from ..core.auth import RBAC
-from ..core.task_queue import AgentRuntime, Task
+from core.tools import ToolRegistry, ToolError
+from core.gates import ApprovalRequired, ApprovalDenied
+from core.audit import AuditLog
+from core.auth import RBAC
+from core.task_queue import AgentRuntime, Task
 
 
 class BuildTestAgent:
