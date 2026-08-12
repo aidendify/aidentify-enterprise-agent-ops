@@ -1,0 +1,22 @@
+# RBAC entitlements — map roles to allowed tool scopes.
+# Scope matching: exact OR prefix wildcard ("ops:*" grants "ops:attendance").
+roles:
+  employee:
+    scopes:
+      - "ops:attendance"
+      - "ops:reports"
+      - "ops:project"
+  manager:
+    scopes:
+      - "ops:*"            # all ops scopes (incl. access/deploy)
+      - "ops:deploy"       # explicit, also covers high-risk build/test
+  auditor:
+    scopes:
+      - "audit:read"
+      - "ops:reports"
+
+# Demo tokens -> roles (replace with real OIDC/SAML SSO in production).
+# NEVER ship real credentials; these are changed in production via SSO.
+demo_tokens:
+  employee-demo-token: "employee"
+  manager-demo-token: "manager"

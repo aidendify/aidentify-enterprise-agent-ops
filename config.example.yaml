@@ -1,0 +1,23 @@
+# config.example.yaml — reference config mirroring config/entitlements.yaml + tools.yaml.
+# Copy patterns into your own deployment config. See .env.example for runtime env.
+
+rbac:
+  roles:
+    employee:
+      scopes: ["ops:attendance", "ops:reports", "ops:project"]
+    manager:
+      scopes: ["ops:*", "ops:deploy"]
+    auditor:
+      scopes: ["audit:read", "ops:reports"]
+
+tools:
+  attendance.check_in:   { risk: medium }
+  attendance.check_out:  { risk: medium }
+  reports.daily_digest:  { risk: low }
+  access.list_recent:    { risk: medium }
+  project.create_task:   { risk: low }
+  code.run_tests:        { risk: high }
+
+egress:
+  allow_egress: false   # zero data egress by default
+  llm_base_url: http://localhost:11434/v1  # in-network OpenAI-compatible endpoint

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enterprise Agent Ops — Admin</title>
+  <style>
+    :root { --bg:#0f1420; --card:#171d2c; --line:#263049; --fg:#e6ebf5; --mut:#8b97ad; --acc:#4f8cff; --ok:#3ecf72; --warn:#f0b429; --err:#f26057; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--fg); }
+    header { padding:20px 28px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:14px; }
+    header h1 { font-size:18px; margin:0; }
+    .pill { background:var(--card); border:1px solid var(--line); padding:4px 10px; border-radius:20px; font-size:12px; color:var(--mut); }
+    main { padding:24px 28px; max-width:1080px; margin:0 auto; display:grid; gap:18px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+    .card h3 { margin:0 0 10px; font-size:14px; color:var(--mut); text-transform:uppercase; letter-spacing:.4px; }
+    .num { font-size:30px; font-weight:700; }
+    .ok { color:var(--ok); } .warn { color:var(--warn); } .err { color:var(--err); }
+    code { background:#0b0f18; padding:2px 6px; border-radius:6px; font-size:12px; }
+    ul { padding-left:18px; } li { margin:6px 0; font-size:13px; color:var(--fg); }
+    .dim { color:var(--mut); }
+    table { width:100%; border-collapse:collapse; font-size:12px; }
+    th,td { text-align:left; padding:8px; border-bottom:1px solid var(--line); }
+    th { color:var(--mut); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Enterprise Agent Ops</h1>
+    <span class="pill">Self-hosted · zero egress by default</span>
+    <span class="pill dim" id="health">checking…</span>
+  </header>
+  <main>
+    <section class="grid">
+      <div class="card"><h3>Registered tools</h3><div class="num" id="tools">–</div></div>
+      <div class="card"><h3>Pending approvals</h3><div class="num warn" id="pending">–</div></div>
+      <div class="card"><h3>Audit records</h3><div class="num" id="audit-count">–</div></div>
+      <div class="card"><h3>Egress</h3><div class="num ok" id="egress">off</div></div>
+    </section>
+
+    <section class="card">
+      <h3>Quick actions</h3>
+      <ul>
+        <li>Run governed demo: <code>python3 scripts/demo.py</code></li>
+        <li>Validate pack: <code>python3 scripts/validate_pack.py</code></li>
+        <li>Health: <code>GET /health</code> · Approvals: <code>GET /gate/pending</code></li>
+        <li>Audit: <code>GET /audit</code> · Approve: <code>POST /gate/{id}/decide</code></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h3>Governance control loop (every tool call)</h3>
+      <p class="dim" style="font-size:13px">
+        Authenticate → RBAC scope check → tool allowlist → risk routing →
+        <b>human-approval gate (high-risk)</b> → execute → immutable audit append.
+      </p>
+      <table>
+        <thead><tr><th>Governance control</th><th>Where</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>SSO/RBAC</td><td>core/auth.py</td><td>Demo tokens → wire SSO</td></tr>
+          <tr><td>Immutable audit (HMAC-chain)</td><td>core/audit.py</td><td>Enabled</td></tr>
+          <tr><td>Approval gates (high-risk)</td><td>core/gates.py</td><td>Enabled</td></tr>
+          <tr><td>Least-privilege tools</td><td>core/tools.py</td><td>Allowlist</td></tr>
+          <tr><td>Zero egress</td><td>.env</td><td>ALLOW_EGRESS=false</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+  <script>
+    const H = "http://localhost:8080";
+    async function tick(){
+      try {
+        const h = await (await fetch(H+"/health")).json();
+        document.getElementById("health").textContent = h.status + " · " + (h.tools||0) + " tools";
+        document.getElementById("tools").textContent = h.tools;
+      } catch(e){ document.getElementById("health").textContent = "offline"; }
+    }
+    tick(); setInterval(tick, 8000);
+  </script>
+</body>
+</html>
